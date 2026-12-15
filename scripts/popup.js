@@ -11,7 +11,7 @@ const $main_page = document.getElementsByClassName("main_page").item(0);
 
 async function load_data () {
   const data = await chrome.storage.local.get("notes");
-  if (!data.notes) {
+  if (!data.notes) { // if not exits notes in local storage
     const text = document.createElement("p");
     text.textContent = "Note not yet";
     $notes_container.append(text);
@@ -24,9 +24,11 @@ async function load_data () {
   return;
 }
 
+// generates html elements to display notes in $main_page
 function generate_note (note) {
   const article = document.createElement("article");
   article.classList.add("note");
+  // do more
 }
 
 $add_node_btn.addEventListener("click", (event) => {
