@@ -9,20 +9,23 @@
 </head>
 
 <body>
-  <section id="main_page">
-    <main id="notes_container"></main>
+  <section id="main_page" class="main_page">
+    <main class="notes_container"></main>
     <div>
-      <button id="add_note_btn" class="btn">Add</button>
+      <button id="add_note_btn" class="primary_btn">Add</button>
     </div>
   </section>
 
-  <section id="add_note_sect" class="hidden">
+  <section id="add_note_sect" class="add_note_sect hidden">
     <div>
     </div>
     <div id="an_options">
       <input type="checkbox" id="linked_page">
       <label for="linked_page">Relate to the current tab</label>
-      <button>Confirm</button>
+      <div>
+        <button id="an_cancel_btn" class="secundary_btn">Cancel</button>
+        <button id="an_confirm_btn" class="primary_btn">Confirm</button>
+      </div>
     </div>
   </section>
 
