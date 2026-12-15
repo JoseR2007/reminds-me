@@ -5,5 +5,12 @@
   "manifest_version": 3,
   "action": {
     "default_popup": "index.html"
+  },
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "./scripts/background.js"
   }
 }

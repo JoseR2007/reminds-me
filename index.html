@@ -9,7 +9,31 @@
 </head>
 
 <body>
+  <section id="main_page">
+    <main id="notes_container"></main>
+    <div>
+      <button id="add_note_btn" class="btn">Add</button>
+    </div>
+  </section>
 
+  <section id="add_note_sect" class="hidden">
+    <div>
+    </div>
+    <div id="an_options">
+      <input type="checkbox" id="linked_page">
+      <label for="linked_page">Relate to the current tab</label>
+      <button>Confirm</button>
+    </div>
+  </section>
+
+  <section id="preview_note" class="hidden">
+    <div>
+      <p></p>
+    </div>
+    <div></div>
+  </section>
+
+  <script type="module" src="./scripts/popup.js"></script>
 </body>
 
 </html>
