@@ -1,6 +1,11 @@
 // Buttons:
 const $add_node_btn = document.getElementById("add_note_btn");
 const $an_cancel_btn = document.getElementById("an_cancel_btn");
+const $an_confirm_btn = document.getElementById("an_confirm_btn");
+
+// Inputs:
+const $content_note = document.getElementById("content_note");
+const $linked_page = document.getElementById("linked_page");
 
 // Containers:
 const $notes_container = document.getElementsByClassName("notes_container").item(0);
@@ -28,7 +33,34 @@ async function load_data () {
 function generate_note (note) {
   const article = document.createElement("article");
   article.classList.add("note");
-  // do more
+
+  const div = document.createElement("div");
+  const button = document.createElement("button");
+  button.classList.add("primary_btn");
+  button.textContent = "Vamos"
+
+  const p = document.createElement("p");
+  p.textContent = note.content;
+
+  div.classList.add("note-top");
+  div.append(p);
+  div.append(button);
+  article.append(div);
+
+  const div2 = document.createElement("div");
+  div2.classList.add("note-buttom");
+  const p2 = document.createElement("p");
+
+  if (note.is_linked) {
+    p2.textContent = note.linked_tab;
+  } else {
+    p2.textContent = "Any tab";
+  }
+
+  div2.append(p2);
+  article.append(div2);
+
+  return article;
 }
 
 $add_node_btn.addEventListener("click", (event) => {
@@ -43,5 +75,18 @@ $an_cancel_btn.addEventListener("click", (event) => {
   $main_page.classList.remove("hidden");
 });
 
+$an_confirm_btn.addEventListener("click", async (event) => {
+  event.preventDefault();
+  const content = $content_note.value;
+  if (!content)
+    return;
+
+  let current_tab;
+  if ($linked_page.checked) {
+    current_tab = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
+  }
+  const note = { "content": content, "is_linked": $linked_page.checked, "linked_tab": (current_tab) ? current_tab[0].url : "" }
+  $notes_container.append(generate_note(note));
+});
 
 await load_data();
