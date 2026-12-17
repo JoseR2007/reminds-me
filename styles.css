@@ -1,3 +1,12 @@
+:root {
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --border: #e4e6eb;
+  --text: #1a1d21;
+  --muted: #6b7280;
+  --accent: #4f46e5;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -5,15 +14,16 @@
 }
 
 html {
-  background-color: #000;
-  color: #fff;
-  width: 40em;
+  background-color: var(--bg);
+  color: var(--text);
+  width: 30em;
   height: 30em;
 }
 
 body {
   width: 100%;
   height: 100%;
+  font-size: 1.1rem;
 }
 
 .add_note_sect,
@@ -46,34 +56,79 @@ body {
 .add_note_sect {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
+  gap: 0.5em;
 
-  #content_note {
-    width: 100%;
-    height: 20em;
+  .an-top {
+    border: 1px dashed var(--accent);
+    padding: 0.5em;
     border-radius: 0.5em;
-    resize: none;
   }
 
-  .an_options {
-    width: 100%;
+  .an_main {
     display: flex;
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column;
+    gap: 0.5em;
+
+    .content_note {
+      width: 100%;
+      resize: none;
+      border: 1px solid var(--accent);
+      background-color: var(--surface);
+      border-radius: 0.5em;
+      color: var(--text);
+      padding: 0.3em;
+      height: 20em;
+    }
+
+    .container-btns {
+      display: flex;
+      flex-direction: row;
+      gap: 0.2em;
+      justify-content: end;
+    }
   }
 }
 
 .note {
   display: flex;
-  width: 100%;
   flex-direction: column;
-  background-color: #252428;
+  background-color: var(--surface);
   padding: 0.5em;
-  border-radius: 0.5em;
+  border-radius: 0.2em;
+  gap: 0.5em;
 
   .note-top {
-    width: 100%;
     display: grid;
     grid-template-columns: 1fr auto;
+
+    .note-tab {
+      text-decoration: none;
+      color: var(--muted);
+    }
+
+    .note-badge {
+      background-color: var(--accent);
+      padding: 0.1em 0.5em;
+      border-radius: 0.5em;
+      color: #4f46e5;
+    }
+  }
+
+  .note-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+
+    .note-about {
+      display: grid;
+      grid-template-columns: 1fr auto;
+
+      span {
+        color: var(--muted);
+      }
+    }
   }
 }
 
@@ -84,9 +139,8 @@ body {
 .primary_btn {
   padding: 0.3em 1em;
   border-radius: 0.5em;
-  background-color: blue;
+  background-color: var(--accent);
   border: 1px transparent;
-  color: white;
   cursor: pointer;
 }
 
@@ -96,4 +150,15 @@ body {
   border: 1px blue;
   color: blue;
   cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181c;
+    --surface: #1f2228;
+    --border: #2d3139;
+    --text: #e8eaed;
+    --muted: #9aa0a6;
+    --accent: #818cf8;
+  }
 }

@@ -23,10 +23,21 @@ async function load_data () {
     return;
   }
 
-  for (const element in data.notes) {
+  data.notes.forEach(element => {
     $notes_container.append(generate_note(element));
-  }
+  });
   return;
+}
+
+async function save_data (note) {
+  const data = await chrome.storage.local.get("notes");
+  if (!data.notes) {
+    await chrome.storage.local.set({ notes: [note] })
+    return;
+  }
+
+  data.notes.push(note);
+  await chrome.storage.local.set({ notes: data.notes });
 }
 
 // generates html elements to display notes in $main_page
@@ -49,15 +60,12 @@ function generate_note (note) {
 
   const div2 = document.createElement("div");
   div2.classList.add("note-buttom");
-  const p2 = document.createElement("p");
 
   if (note.is_linked) {
+    const p2 = document.createElement("p");
     p2.textContent = note.linked_tab;
-  } else {
-    p2.textContent = "Any tab";
+    div2.append(p2);
   }
-
-  div2.append(p2);
   article.append(div2);
 
   return article;
@@ -86,6 +94,7 @@ $an_confirm_btn.addEventListener("click", async (event) => {
     current_tab = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
   }
   const note = { "content": content, "is_linked": $linked_page.checked, "linked_tab": (current_tab) ? current_tab[0].url : "" }
+  save_data(note);
   $notes_container.append(generate_note(note));
 });
 
