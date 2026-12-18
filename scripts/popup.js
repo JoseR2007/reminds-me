@@ -13,6 +13,42 @@ const $notes_container = document.getElementsByClassName("notes_container").item
 const $add_note_sect = document.getElementById("add_note_sect");
 const $main_page = document.getElementsByClassName("main_page").item(0);
 
+// Images
+const $an_icon_tab = document.getElementById("an-icon-tab");
+
+// Texts
+const $an_tab_url = document.getElementById("an-tab-url");
+
+function get_defference_date (date1) {
+  const date_tmp1 = new Date(date1.year, date1.month - 1, date1.day, date1.hour);
+  const now = new Date();
+
+  let defference = (now - date_tmp1) / 60000;
+  let result = "";
+  if (defference < 1440) { // Days
+    defference = Math.floor(defference / 60);
+    if (defference < 1)
+      result = "Recently";
+    else
+      result = `${defference} H`;
+  } else if (defference < 10080) { // Weeks
+    defference = Math.floor(defference / 1440);
+    result = `${defference} Days`;
+  } else {
+    defference /= 1440;
+
+    if (defference < 30) {
+      defference = Math.floor(defference / 7);
+      result = `${defference} Weeks`;
+    } else if (defference < 365) {
+      defference = Math.floor(defference / 30);
+      result = `${defference} Months`;
+    }
+  }
+
+  return result;
+}
+
 async function get_current_domain () {
   const [current_tab] = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
 
@@ -54,29 +90,31 @@ async function save_data (note) {
 // generates html elements to display notes in $main_page
 async function generate_note (note) {
   console.log(note);
-  const [current_tab] = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
   const article = document.createElement("article");
   article.classList.add("note");
 
   const top = document.createElement("div");
   top.classList.add("note-top");
 
-  if (current_tab.url === note.linked_tab) {
+  const icon_page = document.createElement("img");
+  icon_page.setAttribute("src", note.iconUrl);
+  icon_page.setAttribute("alt", `${note.linked_tab} icon`);
+  icon_page.classList.add("note-icon");
+
+  const ancor_page = document.createElement("span");
+  ancor_page.classList.add("note-tab");
+  ancor_page.textContent = note.linked_tab;
+  const div = document.createElement("div");
+  div.append(icon_page);
+  div.append(ancor_page);
+
+  top.append(div);
+  if ((await get_current_domain()) === note.linked_tab) {
     const badge = document.createElement("span")
     badge.classList.add("note-badge");
     badge.textContent = "Esta pestaña";
     top.append(badge);
   }
-  const icon_page = document.createElement("img");
-  icon_page.setAttribute("src", note.iconUrl);
-  icon_page.setAttribute("alt", `${note.linked_tab} icon`);
-
-  const ancor_page = document.createElement("a");
-  ancor_page.setAttribute("href", note.linked_tab);
-  ancor_page.classList.add("note-tab");
-  ancor_page.textContent = note.linked_tab;
-  top.append(icon_page);
-  top.append(ancor_page);
 
   const note_main = document.createElement("div");
   note_main.classList.add("note-main");
@@ -87,8 +125,11 @@ async function generate_note (note) {
   const note_about = document.createElement("div");
   note_about.classList.add("note-about");
   const about_span = document.createElement("span");
+  about_span.textContent = get_defference_date(note.date);
+
   const button = document.createElement("button");
-  button.classList.add("primary_bt");
+  button.classList.add("primary_btn");
+  button.textContent = "Go";
 
   note_about.append(about_span);
   note_about.append(button);
@@ -101,10 +142,17 @@ async function generate_note (note) {
   return article;
 }
 
-$add_node_btn.addEventListener("click", (event) => {
+$add_node_btn.addEventListener("click", async (event) => {
   event.preventDefault();
   $main_page.classList.add("hidden");
   $add_note_sect.classList.remove("hidden");
+
+  const [current_tab] = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
+  const domain = await get_current_domain();
+  $an_icon_tab.setAttribute("src", current_tab.favIconUrl);
+  $an_icon_tab.setAttribute("alt", `${domain} Icon`);
+
+  $an_tab_url.textContent = domain;
 });
 
 $an_cancel_btn.addEventListener("click", (event) => {
@@ -115,15 +163,26 @@ $an_cancel_btn.addEventListener("click", (event) => {
 
 $an_confirm_btn.addEventListener("click", async (event) => {
   event.preventDefault();
+  const now = new Date();
+
   const content = $content_note.value;
   if (!content)
     return;
 
   const [current_tab] = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
+  const current_time = {
+    "year": now.getYear() + 1900,
+    "month": now.getMonth() + 1,
+    "day": now.getDate(),
+    "hour": now.getHours()
+  }
 
-  const note = { "content": content, "linked_tab": await get_current_domain(), "iconUrl": current_tab.favIconUrl }
+  const note = { "content": content, "linked_tab": await get_current_domain(), "iconUrl": current_tab.favIconUrl, "date": current_time };
   save_data(note);
   $notes_container.append(await generate_note(note));
+
+  $add_note_sect.classList.add("hidden");
+  $main_page.classList.remove("hidden");
 });
 
 await load_data();
