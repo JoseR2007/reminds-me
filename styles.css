@@ -41,15 +41,33 @@ body {
     width: 100%;
     height: 100%;
     padding: 0.2em;
+    border-radius: 0.1em;
     display: flex;
     flex-direction: column;
     gap: 0.3em;
+    overflow-y: scroll;
+    scrollbar-color: var(--accent) transparent;
+    scrollbar-width: thin;
   }
 
   .main-buttom {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.3em;
+    padding: 0.3em;
+
+    #search-input {
+      background-color: var(--surface);
+      border: 1px solid var(--muted);
+      border-radius: 0.5em;
+      padding: 0.3em;
+      color: var(--text);
+    }
+
+    #search-input:focus {
+      outline: none;
+      border: 2px solid var(--accent);
+    }
   }
 }
 
@@ -105,7 +123,7 @@ body {
   flex-direction: column;
   background-color: var(--surface);
   padding: 0.5em;
-  border-radius: 0.2em;
+  border-radius: 0.5em;
   gap: 0.5em;
 
   .note-top {
@@ -130,9 +148,10 @@ body {
 
     .note-badge {
       background-color: var(--accent);
-      padding: 0.1em 0.5em;
+      padding: 0.2em 0.5em;
       border-radius: 0.5em;
       color: #4f46e5;
+      font-size: 1rem;
     }
   }
 
@@ -144,6 +163,7 @@ body {
     .note-about {
       display: grid;
       grid-template-columns: 1fr auto;
+      align-items: center;
 
       span {
         color: var(--muted);
@@ -162,6 +182,7 @@ body {
   background-color: var(--accent);
   border: 1px transparent;
   cursor: pointer;
+  font-size: 1rem;
 }
 
 .secundary_btn {
@@ -170,6 +191,7 @@ body {
   border: 1px blue;
   color: blue;
   cursor: pointer;
+  font-size: 1rem;
 }
 
 @media (prefers-color-scheme: dark) {

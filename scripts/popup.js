@@ -2,6 +2,7 @@
 const $add_node_btn = document.getElementById("add_note_btn");
 const $an_cancel_btn = document.getElementById("an_cancel_btn");
 const $an_confirm_btn = document.getElementById("an_confirm_btn");
+const $go_btns = document.getElementsByClassName("note-go");
 
 // Inputs:
 const $content_note = document.getElementById("content_note");
@@ -33,16 +34,16 @@ function get_defference_date (date1) {
       result = `${defference} H`;
   } else if (defference < 10080) { // Weeks
     defference = Math.floor(defference / 1440);
-    result = `${defference} Days`;
+    result = `${defference} Days ago`;
   } else {
     defference /= 1440;
 
     if (defference < 30) {
       defference = Math.floor(defference / 7);
-      result = `${defference} Weeks`;
+      result = `${defference} Weeks ago`;
     } else if (defference < 365) {
       defference = Math.floor(defference / 30);
-      result = `${defference} Months`;
+      result = `${defference} Months ago`;
     }
   }
 
@@ -120,6 +121,7 @@ async function generate_note (note) {
   note_main.classList.add("note-main");
   const note_content = document.createElement("p");
   note_content.classList.add("note-content");
+
   note_content.textContent = note.content;
 
   const note_about = document.createElement("div");
@@ -129,7 +131,13 @@ async function generate_note (note) {
 
   const button = document.createElement("button");
   button.classList.add("primary_btn");
+  button.classList.add("note-go");
   button.textContent = "Go";
+  button.setAttribute("tab", note.linked_tab);
+
+  button.addEventListener("click", async (event) => {
+    await chrome.tabs.create({ url: `https://${note.linked_tab}` });
+  });
 
   note_about.append(about_span);
   note_about.append(button);
@@ -166,7 +174,7 @@ $an_confirm_btn.addEventListener("click", async (event) => {
   const now = new Date();
 
   const content = $content_note.value;
-  if (!content)
+  if (!(content.trim()))
     return;
 
   const [current_tab] = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
@@ -181,6 +189,7 @@ $an_confirm_btn.addEventListener("click", async (event) => {
   save_data(note);
   $notes_container.append(await generate_note(note));
 
+  $content_note.value = "";
   $add_note_sect.classList.add("hidden");
   $main_page.classList.remove("hidden");
 });
