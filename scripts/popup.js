@@ -129,6 +129,21 @@ async function generate_note (note) {
   const about_span = document.createElement("span");
   about_span.textContent = get_defference_date(note.date);
 
+  const container_opt = document.createElement("div");
+  container_opt.classList.add("container-options");
+
+  const button_edit = document.createElement("span");
+  const button_delete = document.createElement("span");
+  button_delete.classList.add("ancor-btn");
+  button_edit.classList.add("ancor-btn");
+  button_edit.textContent = "Edit"
+  button_delete.textContent = "Delete";
+
+  const note_opt = document.createElement("div");
+  note_opt.classList.add("note-options");
+  note_opt.append(button_edit);
+  note_opt.append(button_delete);
+
   const button = document.createElement("button");
   button.classList.add("primary_btn");
   button.classList.add("note-go");
@@ -139,7 +154,10 @@ async function generate_note (note) {
     await chrome.tabs.create({ url: `https://${note.linked_tab}` });
   });
 
-  note_about.append(about_span);
+  container_opt.append(about_span);
+  container_opt.append(note_opt);
+
+  note_about.append(container_opt);
   note_about.append(button);
 
   note_main.append(note_content);
