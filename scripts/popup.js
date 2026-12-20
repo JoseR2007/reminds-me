@@ -6,6 +6,7 @@ const $go_btns = document.getElementsByClassName("note-go");
 
 // Inputs:
 const $content_note = document.getElementById("content_note");
+const $search_input = document.getElementById("search-input");
 
 // Containers:
 const $notes_container = document.getElementsByClassName("notes_container").item(0);
@@ -50,6 +51,14 @@ function get_defference_date (date1) {
   return result;
 }
 
+async function filter_by_content (content) {
+  const data = await chrome.storage.local.get("notes");
+  if (!data.notes)
+    return;
+
+  return data.notes.filter((element) => element.content.includes(content));
+}
+
 async function get_current_domain () {
   const [current_tab] = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
 
@@ -90,8 +99,8 @@ async function save_data (note) {
 
 // generates html elements to display notes in $main_page
 async function generate_note (note) {
-  console.log(note);
   const article = document.createElement("article");
+  article.dataset.search = `${note.content}`.toLowerCase();
   article.classList.add("note");
 
   const top = document.createElement("div");
@@ -148,9 +157,8 @@ async function generate_note (note) {
   button.classList.add("primary_btn");
   button.classList.add("note-go");
   button.textContent = "Go";
-  button.setAttribute("tab", note.linked_tab);
 
-  button.addEventListener("click", async (event) => {
+  button.addEventListener("click", async () => {
     await chrome.tabs.create({ url: `https://${note.linked_tab}` });
   });
 
@@ -210,6 +218,14 @@ $an_confirm_btn.addEventListener("click", async (event) => {
   $content_note.value = "";
   $add_note_sect.classList.add("hidden");
   $main_page.classList.remove("hidden");
+});
+
+$search_input.addEventListener("change", () => {
+  const content = $search_input.value.trim().toLowerCase();
+  for (const element of $notes_container.children) {
+    element.classList.toggle("hidden", content !== "" && !element.dataset.search.includes(content));
+  }
+  return;
 });
 
 await load_data();
