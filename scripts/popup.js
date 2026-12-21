@@ -51,14 +51,6 @@ function get_defference_date (date1) {
   return result;
 }
 
-async function filter_by_content (content) {
-  const data = await chrome.storage.local.get("notes");
-  if (!data.notes)
-    return;
-
-  return data.notes.filter((element) => element.content.includes(content));
-}
-
 async function get_current_domain () {
   const [current_tab] = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
 
@@ -86,13 +78,15 @@ async function load_data () {
   return;
 }
 
-async function save_data (note) {
+async function save_data (note, id) {
   const data = await chrome.storage.local.get("notes");
   if (!data.notes) {
     await chrome.storage.local.set({ notes: [note] })
+    await chrome.storage.local.set({ latest_id: id });
     return;
   }
 
+  await chrome.storage.local.set({ latest_id: id });
   data.notes.push(note);
   await chrome.storage.local.set({ notes: data.notes });
 }
@@ -101,6 +95,7 @@ async function save_data (note) {
 async function generate_note (note) {
   const article = document.createElement("article");
   article.dataset.search = `${note.content}`.toLowerCase();
+  article.setAttribute("data-id", note.id);
   article.classList.add("note");
 
   const top = document.createElement("div");
@@ -147,6 +142,13 @@ async function generate_note (note) {
   button_edit.classList.add("ancor-btn");
   button_edit.textContent = "Edit"
   button_delete.textContent = "Delete";
+
+  button_delete.addEventListener("click", async () => {
+    const { notes } = await chrome.storage.local.get("notes");
+    await chrome.storage.local.set({ notes: notes.filter((elemnt) => elemnt.id != note.id) });
+    $notes_container.innerHTML = " "
+    load_data();
+  });
 
   const note_opt = document.createElement("div");
   note_opt.classList.add("note-options");
@@ -211,8 +213,12 @@ $an_confirm_btn.addEventListener("click", async (event) => {
     "hour": now.getHours()
   }
 
-  const note = { "content": content, "linked_tab": await get_current_domain(), "iconUrl": current_tab.favIconUrl, "date": current_time };
-  save_data(note);
+  let { latest_id } = await chrome.storage.local.get("latest_id");
+  if (!latest_id)
+    latest_id = 0;
+
+  const note = { "id": latest_id, "content": content, "linked_tab": await get_current_domain(), "iconUrl": current_tab.favIconUrl, "date": current_time };
+  save_data(note, latest_id + 1);
   $notes_container.append(await generate_note(note));
 
   $content_note.value = "";
