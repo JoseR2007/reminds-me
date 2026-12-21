@@ -21,6 +21,9 @@ const $an_icon_tab = document.getElementById("an-icon-tab");
 // Texts
 const $an_tab_url = document.getElementById("an-tab-url");
 
+let is_editing = false;
+let note_editing_id;
+
 function get_defference_date (date1) {
   const date_tmp1 = new Date(date1.year, date1.month - 1, date1.day, date1.hour);
   const now = new Date();
@@ -150,6 +153,17 @@ async function generate_note (note) {
     load_data();
   });
 
+  button_edit.addEventListener("click", () => {
+    $main_page.classList.add("hidden");
+    $add_note_sect.classList.remove("hidden");
+    $content_note.value = note.content;
+    $an_icon_tab.setAttribute("src", note.iconUrl);
+    $an_tab_url.textContent = note.linked_tab;
+
+    note_editing_id = note.id;
+    is_editing = true;
+  });
+
   const note_opt = document.createElement("div");
   note_opt.classList.add("note-options");
   note_opt.append(button_edit);
@@ -211,6 +225,24 @@ $an_confirm_btn.addEventListener("click", async (event) => {
     "month": now.getMonth() + 1,
     "day": now.getDate(),
     "hour": now.getHours()
+  }
+
+  if (is_editing && note_editing_id != undefined) {
+    const { notes } = await chrome.storage.local.get("notes");
+    const note_found = notes.find((element) => element.id === note_editing_id);
+    if (note_found) {
+      note_found.content = content;
+    }
+    await chrome.storage.local.set({ notes: notes });
+
+    is_editing = false;
+    note_editing_id = undefined;
+    $content_note.value = "";
+    $add_note_sect.classList.add("hidden");
+    $main_page.classList.remove("hidden");
+    $notes_container.innerHTML = " ";
+    load_data();
+    return;
   }
 
   let { latest_id } = await chrome.storage.local.get("latest_id");
