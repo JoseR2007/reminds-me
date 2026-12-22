@@ -7,6 +7,7 @@ const $go_btns = document.getElementsByClassName("note-go");
 // Inputs:
 const $content_note = document.getElementById("content_note");
 const $search_input = document.getElementById("search-input");
+const $notify_confirm = document.getElementById("an-notify");
 
 // Containers:
 const $notes_container = document.getElementsByClassName("notes_container").item(0);
@@ -20,9 +21,16 @@ const $an_icon_tab = document.getElementById("an-icon-tab");
 
 // Texts
 const $an_tab_url = document.getElementById("an-tab-url");
+const $input_alert = document.getElementById("input-alert");
 
 let is_editing = false;
 let note_editing_id;
+
+function reset_inputs () {
+  $content_note.value = "";
+  $notes_container.innerHTML = " ";
+  $notify_confirm.checked = false;
+}
 
 function get_defference_date (date1) {
   const date_tmp1 = new Date(date1.year, date1.month - 1, date1.day, date1.hour);
@@ -35,7 +43,7 @@ function get_defference_date (date1) {
     if (defference < 1)
       result = "Recently";
     else
-      result = `${defference} H`;
+      result = `${defference} H ago`;
   } else if (defference < 10080) { // Weeks
     defference = Math.floor(defference / 1440);
     result = `${defference} Days ago`;
@@ -74,10 +82,8 @@ async function load_data () {
     return;
   }
 
-  for (const element of data.notes) {
+  for (const element of data.notes)
     $notes_container.append(await generate_note(element));
-  }
-
   return;
 }
 
@@ -159,6 +165,7 @@ async function generate_note (note) {
     $content_note.value = note.content;
     $an_icon_tab.setAttribute("src", note.iconUrl);
     $an_tab_url.textContent = note.linked_tab;
+    $notify_confirm.checked = note.notify
 
     note_editing_id = note.id;
     is_editing = true;
@@ -199,9 +206,16 @@ $add_node_btn.addEventListener("click", async (event) => {
 
   const [current_tab] = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
   const domain = await get_current_domain();
+  if (!domain) {
+    $an_tab_url.textContent = "This website cannot be linked to"
+    $an_icon_tab.setAttribute("src", "../images/cross.png");
+    $notify_confirm.disabled = true;
+    return;
+  }
+
   $an_icon_tab.setAttribute("src", current_tab.favIconUrl);
   $an_icon_tab.setAttribute("alt", `${domain} Icon`);
-
+  $notify_confirm.disabled = false;
   $an_tab_url.textContent = domain;
 });
 
@@ -209,6 +223,13 @@ $an_cancel_btn.addEventListener("click", (event) => {
   event.preventDefault();
   $add_note_sect.classList.add("hidden");
   $main_page.classList.remove("hidden");
+  reset_inputs();
+
+  if (is_editing && note_editing_id != undefined) {
+    is_editing = false;
+    note_editing_id = undefined;
+  }
+  load_data()
 });
 
 $an_confirm_btn.addEventListener("click", async (event) => {
@@ -216,10 +237,15 @@ $an_confirm_btn.addEventListener("click", async (event) => {
   const now = new Date();
 
   const content = $content_note.value;
-  if (!(content.trim()))
-    return;
 
   const [current_tab] = (await chrome.tabs.query({ active: true, lastFocusedWindow: true }));
+  if (!(content.trim()) || !(await get_current_domain())) {
+    $input_alert.hidden = false;
+    return;
+  } else {
+    $input_alert.hidden = true;
+  }
+
   const current_time = {
     "year": now.getYear() + 1900,
     "month": now.getMonth() + 1,
@@ -231,16 +257,15 @@ $an_confirm_btn.addEventListener("click", async (event) => {
     const { notes } = await chrome.storage.local.get("notes");
     const note_found = notes.find((element) => element.id === note_editing_id);
     if (note_found) {
-      note_found.content = content;
+      note_found.content = content.trim();
     }
     await chrome.storage.local.set({ notes: notes });
 
     is_editing = false;
     note_editing_id = undefined;
-    $content_note.value = "";
     $add_note_sect.classList.add("hidden");
     $main_page.classList.remove("hidden");
-    $notes_container.innerHTML = " ";
+    reset_inputs();
     load_data();
     return;
   }
@@ -249,13 +274,13 @@ $an_confirm_btn.addEventListener("click", async (event) => {
   if (!latest_id)
     latest_id = 0;
 
-  const note = { "id": latest_id, "content": content, "linked_tab": await get_current_domain(), "iconUrl": current_tab.favIconUrl, "date": current_time };
+  const note = { "id": latest_id, "content": content.trim(), "linked_tab": await get_current_domain(), "iconUrl": current_tab.favIconUrl, "date": current_time, "notify": $notify_confirm.checked };
   save_data(note, latest_id + 1);
   $notes_container.append(await generate_note(note));
 
-  $content_note.value = "";
   $add_note_sect.classList.add("hidden");
   $main_page.classList.remove("hidden");
+  reset_inputs();
 });
 
 $search_input.addEventListener("change", () => {

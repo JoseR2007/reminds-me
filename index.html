@@ -19,17 +19,27 @@
   </section>
 
   <section id="add_note_sect" class="add_note_sect hidden">
-    <div class="an-top">
-      <img src="" alt="Icon of the current tab" id="an-icon-tab">
-      <p id="an-tab-url"></p>
-    </div>
-    <section class="an_main">
-      <textarea name="" id="content_note" class="content_note"></textarea>
-      <div class="container-btns">
-        <button class="secundary_btn" id="an_cancel_btn">Cancel</button>
-        <button class="primary_btn" id="an_confirm_btn">Confirm</button>
+    <div class="add_note_content">
+      <div class="an-top">
+        <img src="" alt="Icon of the current tab" id="an-icon-tab">
+        <p id="an-tab-url"></p>
       </div>
-    </section>
+      <section class="an_main">
+        <textarea name="" id="content_note" class="content_note"></textarea>
+        <div class="an-other-ops">
+          <label>
+            <input type="checkbox" id="an-notify">
+            Notify me when I visit this page
+          </label>
+        </div>
+        <div class="container-btns">
+          <button class="secundary_btn" id="an_cancel_btn">Cancel</button>
+          <button class="primary_btn" id="an_confirm_btn">Confirm</button>
+        </div>
+      </section>
+    </div>
+
+    <p id="input-alert" hidden>Invalid content or URL</p>
   </section>
 
   <script type="module" src="./scripts/popup.js"></script>
