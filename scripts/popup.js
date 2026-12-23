@@ -28,7 +28,6 @@ let note_editing_id;
 
 function reset_inputs () {
   $content_note.value = "";
-  $notes_container.innerHTML = " ";
   $notify_confirm.checked = false;
 }
 
@@ -126,7 +125,7 @@ async function generate_note (note) {
   if ((await get_current_domain()) === note.linked_tab) {
     const badge = document.createElement("span")
     badge.classList.add("note-badge");
-    badge.textContent = "Esta pestaña";
+    badge.textContent = "This tab";
     top.append(badge);
   }
 
@@ -229,7 +228,6 @@ $an_cancel_btn.addEventListener("click", (event) => {
     is_editing = false;
     note_editing_id = undefined;
   }
-  load_data()
 });
 
 $an_confirm_btn.addEventListener("click", async (event) => {
@@ -261,11 +259,11 @@ $an_confirm_btn.addEventListener("click", async (event) => {
     }
     await chrome.storage.local.set({ notes: notes });
 
+    reset_inputs();
     is_editing = false;
     note_editing_id = undefined;
     $add_note_sect.classList.add("hidden");
     $main_page.classList.remove("hidden");
-    reset_inputs();
     load_data();
     return;
   }
@@ -278,9 +276,9 @@ $an_confirm_btn.addEventListener("click", async (event) => {
   save_data(note, latest_id + 1);
   $notes_container.append(await generate_note(note));
 
+  reset_inputs();
   $add_note_sect.classList.add("hidden");
   $main_page.classList.remove("hidden");
-  reset_inputs();
 });
 
 $search_input.addEventListener("change", () => {
