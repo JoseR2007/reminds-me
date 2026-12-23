@@ -8,7 +8,9 @@
   },
   "permissions": [
     "activeTab",
-    "storage"
+    "storage",
+    "notifications",
+    "webNavigation"
   ],
   "background": {
     "service_worker": "./scripts/background.js"
