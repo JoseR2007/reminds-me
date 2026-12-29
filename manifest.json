@@ -3,6 +3,9 @@
   "description": "A chorme extesions that lets you save notes and tasks associated with an open tab",
   "version": "1.0",
   "manifest_version": 3,
+  "icons": {
+    "48": "images/remids-me-lg.png"
+  },
   "action": {
     "default_popup": "index.html"
   },

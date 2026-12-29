@@ -24,9 +24,9 @@ chrome.webNavigation.onCompleted.addListener(async (details) => {
 
   chrome.notifications.create({
     type: "basic",
-    iconUrl: "", // Icon extension here
+    iconUrl: "../images/remids-me-lg.png", // Icon extension here
     title: "Reminds me",
-    message: `You have ${count} notes for this site`
+    message: `You have ${count} notes for ${hostname}`
   });
 
   const { notified = [] } = await chrome.storage.session.get("notified");
